@@ -40,7 +40,15 @@
       action.disabled = true;
       action.setAttribute('aria-busy', 'true');
       result.textContent = busy;
-      try { result.textContent = done(await send(type)); }
+      try {
+        const response = await send(type);
+        result.textContent = done(response);
+        if (response?.url) {
+          const link = Object.assign(document.createElement('a'), { href: response.url, textContent: 'Öffnen' });
+          link.addEventListener('click', event => { event.preventDefault(); api.tabs.create({ url: response.url }); });
+          result.append(' ', link);
+        }
+      }
       catch (error) { result.textContent = `✗ ${error.message}`; }
       finally { action.disabled = false; action.removeAttribute('aria-busy'); }
     });

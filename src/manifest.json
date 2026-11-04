@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "jobklick.it",
-  "version": "0.3.5",
+  "version": "0.3.7",
   "description": "Right-click → Save job.",
   "permissions": ["contextMenus", "activeTab", "scripting", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],

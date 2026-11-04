@@ -88,6 +88,8 @@ main:has(#conn-edit:not([hidden])) #page-card { display: none; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn-primary { border-color: transparent; background: var(--marker); color: var(--on-marker); }
 .btn-primary:hover:not(:disabled) { border-color: transparent; filter: brightness(.96); }
+.ai-tag { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--grey); font-size: 10px; font-weight: 700; line-height: 14px; white-space: nowrap; }
+.ai-tag .i { width: 9px; height: 9px; }
 .btn-lg { min-height: 50px; font-size: 16px; }
 .btn[aria-busy="true"] { cursor: progress; }
 .split { display: flex; gap: 6px; }

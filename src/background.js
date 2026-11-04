@@ -65,11 +65,14 @@ async function call(path, options = {}) {
   return res.json();
 }
 
+// The saved job's page (from the backend), so the extension can link to it.
+const saved = job => ({ id: job.id, url: job.page_url });
+
 async function saveJob(tab) {
   const [{ result }] = await api.scripting.executeScript({ target: { tabId: tab.id }, func: capture });
   const job = await call("jobs", { method: "POST", body: JSON.stringify(result) });
   badge(tab.id, "✓", "#2e7d32");
-  return { id: job.id };
+  return saved(job);
 }
 
 // Runs inside the page; must be self-contained. The schema.org JobPosting's headline facts, for the popup card.
@@ -236,7 +239,7 @@ async function listingMessage(message, sender) {
           jobklick_capture: { scope: ["detail", "fetched"].includes(message.scope) ? message.scope : "card", source_page: sender.url },
         } }));
       if (sender.tab) badge(sender.tab.id, "✓", "#2e7d32");
-      return { id: result.id };
+      return saved(result);
     }
     case "jobklick:vote":
       if (![-1, 0, 1].includes(message.vote)) throw new Error("Ungültige Bewertung.");

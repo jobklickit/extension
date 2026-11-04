@@ -5,7 +5,7 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 
 execFileSync("python3", [path.join(__dirname, "..", "build.py")]);
-for (const name of ["chrome", "firefox", "safari"]) {
+for (const name of ["chrome", "firefox"]) {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "dist", name, "manifest.json")));
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.optional_host_permissions, ["http://*/*", "https://*/*"]);

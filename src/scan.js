@@ -130,11 +130,12 @@ globalThis.jobklickMark = (results, meta = {}) => {
     : meta.ai === true ? 'Mit KI eingeschätzt. Gespeichert wird nichts.' : `Nur Wortabgleich${meta.ai ? ` (${meta.ai})` : ''}.`;
   const list = shadow.querySelector('ul');
   if (!hits.length) {
-    list.outerHTML = '<p class="empty">Keine Treffer zu deinen Skills oder gespeicherten Stellen.</p>';
+    list.outerHTML = '<p class="empty">Keine Treffer zu deinen Suchwünschen, Skills oder gespeicherten Stellen.</p>';
   }
   for (const hit of hits) {
     const examples = hit.feedback.examples.filter(example => example.vote === 1).map(example => example.title);
     const why = [hit.ai_reason ? `KI: ${hit.ai_reason}` : '', hit.matched_skills.length ? `Skills: ${hit.matched_skills.join(', ')}` : '',
+      hit.matched_preferences?.length ? `Suchwünsche: ${hit.matched_preferences.map(item => item.term).join(', ')}` : '',
       examples.length ? `Ähnlich wie: ${examples[0]}` : ''].filter(Boolean).join(' · ');
     const item = document.createElement('li');
     const button = document.createElement('button');

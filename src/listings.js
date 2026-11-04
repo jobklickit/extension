@@ -227,6 +227,13 @@
       : matched.length ? `${matched.length} ${matched.length === 1 ? 'Skill' : 'Skills'}: ${matched.join(', ')}`
       : cardOnly ? 'Skill-Abgleich: Anzeige öffnen' : 'Keine Skills erwähnt';
     record.summary.title = `${record.data.full ? 'Vollständige Anzeige' : record.data.scope === 'card' ? 'Nur Kartentext' : 'Sichtbare Anzeige'} abgeglichen`;
+    const preferences = value.matched_preferences || [];
+    if (preferences.length) {
+      const wishes = `Suchwünsche: ${preferences.map(item => item.term).join(', ')}`;
+      record.summary.textContent = matched.length ? `${wishes} · Skills: ${matched.join(', ')}` : wishes;
+    } else if (value.unmentioned_preferences?.length && !value.skill_count) {
+      record.summary.textContent = cardOnly ? 'Suchwünsche: Anzeige öffnen' : 'Suchwünsche nicht genannt';
+    }
     const feedback = value.feedback;
     record.signal.textContent = feedback.positive || feedback.negative ? `Ähnliche: ${feedback.positive} 👍 · ${feedback.negative} 👎` : '';
     record.reason.textContent = value.excluded_keywords.length ? `Ausgeschlossen: ${value.excluded_keywords.join(', ')}` : '';
@@ -245,6 +252,7 @@
         record.excluded = false;
         record.save.disabled = false;
         record.save.textContent = 'Job speichern';
+        record.open.hidden = true;
         record.up.setAttribute('aria-pressed', 'false');
         record.down.setAttribute('aria-pressed', 'false');
         record.summary.textContent = '…';
@@ -280,12 +288,13 @@
       button[aria-pressed=true]{opacity:1;filter:none;background:var(--chip);border-color:var(--line)}
       button:disabled{cursor:default;opacity:.6} button.save:disabled{background:none;border-color:var(--line);color:var(--grey);opacity:1}
       button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+      a.open{flex:none;font-weight:600;color:var(--ink)}
       p{margin:3px 0 0} p:empty{display:none} .reason{color:var(--danger);font-weight:600} .error{color:var(--danger)}
       details{margin-top:3px;color:var(--grey)} details:has(.signal:empty){display:none} summary{cursor:pointer;width:max-content}
       details:has(.details:empty) summary{cursor:default;list-style:none} .details{white-space:pre-line}
     </style><section class="box" aria-label="jobklick Stellenbewertung">
       <div class="actions"><span class="brand" title="jobklick.it" aria-label="jobklick.it" role="img"></span><span class="match" aria-live="polite">…</span>
-      <button class="save" type="button">Job speichern</button>
+      <button class="save" type="button">Job speichern</button><a class="open" target="_blank" rel="noopener" hidden>Öffnen</a>
       <button class="up" type="button" aria-label="Interessant" aria-pressed="false" title="Mehr ähnliche Stellen">👍</button>
       <button class="down" type="button" aria-label="Uninteressant" aria-pressed="false" title="Weniger ähnliche Stellen">👎</button></div>
       <p class="reason"></p><details><summary class="signal"></summary><p class="details"></p></details><p class="error" role="status"></p>
@@ -296,7 +305,7 @@
     for (const event of ['click', 'mousedown', 'pointerdown', 'keydown', 'keyup']) host.addEventListener(event, e => e.stopPropagation());
     const record = { root, host, data, vote: 0, previewed: '', pending: false, excluded: false };
     for (const [key, selector] of Object.entries({ save: '.save', up: '.up', down: '.down', summary: '.match', signal: '.signal',
-      reason: '.reason', details: '.details', error: '.error' })) record[key] = shadow.querySelector(selector);
+      reason: '.reason', details: '.details', error: '.error', open: '.open' })) record[key] = shadow.querySelector(selector);
     record.save.onclick = async event => {
       event.preventDefault();
       const captured = record.data;
@@ -305,8 +314,11 @@
       record.save.textContent = 'Speichert …';
       record.error.textContent = '';
       try {
-        await send({ type: 'jobklick:save', listing: captured, scope: captured.full ? 'fetched' : captured.scope, postings: postingsFor(captured) });
-        if (record.data.url === captured.url && revision === startedRevision) record.save.textContent = '✓ Gespeichert';
+        const job = await send({ type: 'jobklick:save', listing: captured, scope: captured.full ? 'fetched' : captured.scope, postings: postingsFor(captured) });
+        if (record.data.url === captured.url && revision === startedRevision) {
+          record.save.textContent = '✓ Gespeichert';
+          if (job?.url) { record.open.href = job.url; record.open.hidden = false; }
+        }
       } catch (error) {
         if (record.data.url === captured.url && revision === startedRevision) {
           record.save.disabled = false;
@@ -417,6 +429,7 @@
         record.excluded = false;
         record.save.disabled = false;
         record.save.textContent = 'Job speichern';
+        record.open.hidden = true;
         record.up.setAttribute('aria-pressed', 'false');
         record.down.setAttribute('aria-pressed', 'false');
         record.summary.textContent = '…';
