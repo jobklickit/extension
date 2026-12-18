@@ -93,6 +93,18 @@
     </a>
   </nav>
 
+  <details id="answers" class="card">
+    <summary>Antworten aus Bewerbungsformularen</summary>
+    <p class="muted" id="answer-session"></p>
+    <p class="muted">Nur ausgewählte Antworten bleiben lokal in diesem Browserprofil. Bitte entferne persönliche Angaben vor dem Speichern.</p>
+    <button class="btn" type="button" id="answer-start" hidden>Sitzung starten (1 Stunde)</button>
+    <button class="btn" type="button" id="answer-check" hidden>Antworten prüfen</button>
+    <div id="answer-review"></div>
+    <output class="muted" id="answer-status" aria-live="polite"></output>
+    <button class="btn btn-primary" type="button" id="answer-save" hidden>Auswahl speichern</button>
+    <button class="btn" type="button" id="answer-cancel" hidden>Sitzung verwerfen</button>
+    <div id="answer-history"></div>
+  </details>
   <p class="tip">Tipp: Rechtsklick funktioniert auf jeder Jobseite.</p>
 </main>
 
@@ -135,6 +147,7 @@
 <script src="preferences.js"></script>
 <script src="activation.js"></script>
 <script src="scanning.js"></script>
+<script src="answers.js"></script>
 <script src="diagnostics.js"></script>
 </body>
 </html>

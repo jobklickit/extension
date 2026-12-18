@@ -143,3 +143,9 @@ textarea { font: 11px/1.4 ui-monospace, monospace; resize: vertical; }
 .segmented span { display: block; padding: 9px 4px; border-radius: 7px; text-align: center; color: var(--grey); font-weight: 600; font-size: 13px; cursor: pointer; }
 .segmented input:checked + span { background: var(--chip); color: var(--ink); box-shadow: 0 1px 0 rgb(0 0 0 / .08); }
 .segmented input:focus-visible + span { outline: 2px solid var(--accent); }
+
+#answers summary { cursor: pointer; font-weight: 600; }
+#answers { overflow-wrap: anywhere; }
+#answers input[type="checkbox"] { width: 18px; min-height: 18px; margin: 0; vertical-align: middle; }
+#answers textarea { font: inherit; margin: 6px 0; }
+#answers details + details { margin-top: 10px; }
